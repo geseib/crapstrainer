@@ -292,7 +292,8 @@ async function tumble(values){
   })
  }finally{root.inert=false}
 }
-</script><script>const titles=['You’re the shooter','Your first bet','Meet the point','Your own round','Adding odds','Pick a number','The Field','Two new bets','Taking turns','Open table']
+</script><script>const titles=['You’re the shooter','Your first bet','Meet the point','Your own round','Adding odds','Pick a number','The Field','Two new bets','Betting against a number','Taking turns','Be the dealer','Open table']
+const DONT_COME=9,TURNS=10,DEALING=11,OPEN=12
 const scripts=[
 [
  ['43','Hey, I’m Mia! In craps, we bet on the dice, then one person rolls for everyone. You’re that person, the <strong>shooter</strong>.<br><br>We each have $5 on the Pass Line. The opening roll can win, lose or set a target. <strong>You keep the dice in all three cases.</strong> Let’s try each one.'],
@@ -307,13 +308,14 @@ const scripts=[
  ['43','Six! See how the old 8 is gone? Now <strong>6 is the point</strong>. Roll a 6 before a 7 to win. Let’s see what happens if the 7 comes first.'],
  ['next','Seven out! We lost $5 each and I get the dice. Remember the 3? You lost then too, but you kept rolling. <strong>Only a 7 after the point is set ends your turn.</strong>']
 ],
-[['pass','We’ll use pretend chips. Your $5 chip is selected. Tap <strong>Pass Line</strong> once to put it on the table.'],['65','That $5 is now on the table. The first roll is called the <strong>come-out roll</strong>. Check the possible totals below, then roll.'],['pass','11 wins immediately! You got $5 back plus $5 profit. Tap Pass Line to try another opening roll.'],['11','Same bet, fresh start. What happens if you roll a 2?'],['next','That’s 2. Your $5 goes to the house and this round ends. You still get to shoot. Next we’ll see what happens when the first roll gives you a target.']],
+[['pass','We’ll use pretend chips. The minimum bet here is $5, and your $5 chip is selected. Tap <strong>Pass Line</strong> once to put it on the table.'],['65','That $5 is now on the table. The first roll is called the <strong>come-out roll</strong>. Check the possible totals below, then roll.'],['pass','11 wins immediately! You got $5 back plus $5 profit. Tap Pass Line to try another opening roll.'],['11','Same bet, fresh start. What happens if you roll a 2?'],['next','That’s 2. Your $5 goes to the house and this round ends. You still get to shoot. Next we’ll see what happens when the first roll gives you a target.']],
 [['pass','Start another round with $5 on the Pass Line.'],['53','Some totals give you a target instead of a win or loss. Let’s find one.'],['23','You rolled 8. That’s your target, called the <strong>point</strong>. Now 7 loses! Roll 8 before 7 to win. Leave the $5 where it is.'],['44','That’s 5. Neither 8 nor 7, so nothing changes. Your $5 stays on the table. Roll again.'],['next','You hit 8 before 7! You get your $5 back plus $5 profit. The target clears. A 7 will win again on the next opening roll.']],
 [],
-[['pass','Odds are an optional extra bet on your Pass Line target. Start with $5 on Pass Line.'],['32','First we need a point. Roll once.'],['odds','The point is 5. Tap <strong>Odds</strong> to risk another $10. A 5 pays $15 profit on that extra bet. A 7 loses both bets.'],['41','Same goal as before. Roll 5 before 7. Odds pay differently for each target.'],['next','5 wins both bets! You got $15 in stakes back, plus $5 on Pass Line and $15 on Odds.']],
-[['place6','The table already has a point of 8. You can pick your own number. Tap <strong>6</strong> to place $6 on it.'],['33','Your 6 wins $7 if it comes before 7. The table’s 8 is separate. Roll now.'],['choose','Your $6 earned $7 at 7:6. The $7 goes to your hand and the $6 stays on 6. Choose what to risk next. <strong>Take down</strong> returns your $6. <strong>Leave</strong> keeps $6 at risk. <strong>Press</strong> adds $6 of your profit to the bet and keeps $1.'],['43','Roll once more.'],['next','7 takes your $6 and ends the round. Your earlier $7 profit is yours to keep. Place bets pause on opening rolls here.']],
+[['pass','Odds are an optional extra bet on your Pass Line target. Start with $5 on Pass Line.'],['32','First we need a point. Roll once.'],['odds','The point is 5. Tap <strong>Odds</strong> to risk another $10. On 5, odds go up in $2 steps, to a maximum of 4 times your Pass Line bet. That’s $20 here. A 5 pays $15 profit on that extra bet. A 7 loses both bets.'],['41','Same goal as before. Roll 5 before 7. Odds pay differently for each target.'],['next','5 wins both bets! You got $15 in stakes back, plus $5 on Pass Line and $15 on Odds.']],
+[['place6','The table already has a point of 8. You can pick your own number. Tap <strong>6</strong> to place $6 on it. 6 and 8 pay 7 to 6, so bet them in $6 steps. Use $5 steps on 4, 5, 9 and 10.'],['33','Your 6 wins $7 if it comes before 7. The table’s 8 is separate. Roll now.'],['choose','Your $6 earned $7 at 7:6. The $7 goes to your hand and the $6 stays on 6. Choose what to risk next. <strong>Take down</strong> returns your $6. <strong>Leave</strong> keeps $6 at risk. <strong>Press</strong> adds $6 of your profit to the bet and keeps $1.'],['43','Roll once more.'],['next','7 takes your $6 and ends the round. Your earlier $7 profit is yours to keep. Place bets pause on opening rolls here.']],
 [['field','The Field lasts exactly one roll. Tap Field to bet $5 on any of the numbers shown.'],['66','2 and 12 pay double. 3, 4, 9, 10 and 11 pay even money. All other totals lose.'],['next','12 pays double! Your $5 came back with $10 profit. The Field is empty again.']],
 [['come','The table point is 8. Tap Come for a $5 bet with its own opening roll, just like Pass Line.'],['32','7 or 11 wins now. 2, 3 or 12 loses. Any other total becomes your personal target.'],['41','Your Come bet moved to 5. Hit 5 before 7 to win. The table still wants 8.'],['43','5 wins $5! Your Come bet is finished. Roll once more to see the table round end.'],['dont','7 ended the round. Now try <strong>Don’t Pass</strong>. It bets against the shooter. Tap it to risk $5.'],['44','On the opening roll, 2 or 3 wins, 12 returns your stake, and 7 or 11 loses. Other totals set the point.'],['43','The point is 8. Don’t Pass wants <strong>7 before 8</strong>, the reverse of Pass Line.'],['next','7 came first. You win $5 on Don’t Pass. The next shooter starts fresh.']],
+[['dc','The table point is 8. <strong>Don’t Come</strong> is the reverse of Come. It bets against the dice, starting with the next roll. Tap it to risk $5.'],['54','On its first roll, 2 or 3 wins, 12 returns your stake, and 7 or 11 loses. Any other total becomes the number you’re betting against.'],['42','Your bet moved to 9. Now you want <strong>7 before 9</strong>. A 9 would lose.'],['43','6 changes nothing. Your $5 is still on 9. In Free play you could take this bet down between rolls. Let it ride and roll again.'],['next','Seven came before 9! You get your $5 back plus $5 profit. The same 7 ended the table’s round, so Pass Line bets lost.']],
 [['pass','The person rolling is called the shooter. You’re first. You and Mia can bet on the same dice. Place $5 on Pass Line.'],['44','You and Mia each have $5 on Pass Line. Roll for everyone.'],['43','8 is the point for both of you. A 7 now ends your turn. That’s called a seven-out.'],['pass','You each lost $5. Mia gets the dice now. You can keep betting. Tap Pass Line to join her next round.'],['65','Let Mia roll. Your bet follows her dice.'],['next','Mia rolled 11. You each won $5! She keeps shooting. In a phone room only the shooter can roll.']]
 ]
 function introGame(){
@@ -321,13 +323,56 @@ function introGame(){
  for(const i of [0,1])play(table,i,'pass',5)
  return table
 }
+// The dealing lesson. Real bets run underneath, so its answers follow the same payouts as the Dealer view.
+const dealing=[
+ {say:'Switch sides! You’re the dealer, and AJ and BK are betting.<br><br>AJ wants $10 on the Pass Line. BK wants $5 on the Field. In the Dealer view you tap a spot, tap the player’s initials, then tap an amount.',go:'Record both bets',up:['Wants $10 Pass Line','Wants $5 Field'],run(){play(g,0,'pass',10);play(g,1,'field',5)}},
+ {say:'Both bets are up. The shooter rolls real dice, and you tap the total.',go:'Enter roll · 6',up:['$10 Pass Line','$5 Field'],run(){play(g,0,'roll',0,[4,2])}},
+ {say:'Six. Dealers <strong>collect losing bets first</strong>. What happens to BK’s $5 on the Field?',ask:['Collect $5','Pay $5','Leave it up'],right:0,why:'Right. The Field wins on 2, 3, 4, 9, 10, 11 and 12. Six misses, so the $5 goes to the house.',hint:'The Field lasts one roll, and 6 isn’t one of its numbers.',up:['$10 Pass Line','$5 Field']},
+ {say:'Now AJ’s $10 on the Pass Line. That was the opening roll.',ask:['Pay $10','Collect $10','Leave it up'],right:2,why:'Right. Six sets the point. Turn the puck ON at 6 and leave the bet until a 6 or a 7.',hint:'On an opening roll, 7 or 11 wins and 2, 3 or 12 loses. What does 6 do?',up:['$10 Pass Line','No bets']},
+ {say:'BK wants $12 on the 8. That’s fine, because 6 and 8 go up in $6 steps.',go:'Record $12 on 8',up:['$10 Pass Line','Wants $12 Place 8'],run(){play(g,1,'place8',6);play(g,1,'place8',6)}},
+ {say:'Ready for the next roll.',go:'Enter roll · 8',up:['$10 Pass Line','$12 Place 8'],run(){play(g,0,'roll',0,[5,3])}},
+ {say:'Eight! What does BK get for $12 on the 8? It pays 7 to 6.',ask:['Pay $12, leave $12 up','Pay $14, leave $12 up','Pay $14, return $12'],right:1,why:'Right. Each $6 earns $7, so $12 earns $14. Place bets stay up after a win.',hint:'Each $6 earns $7, and a Place bet stays up after it wins.',up:['$10 Pass Line','$12 Place 8']},
+ {say:'AJ’s bet still wants a 6, so it doesn’t move. Next roll.',go:'Enter roll · 6',up:['$10 Pass Line','$12 Place 8'],run(){play(g,0,'roll',0,[3,3])}},
+ {say:'Six again! AJ made the point with $10 on the Pass Line.',ask:['Give $10 total','Give $20 total','Leave it up'],right:1,why:'Right. AJ gets the $10 stake back plus $10 profit. Turn the puck off. The shooter keeps the dice.',hint:'Pass Line pays 1:1, and the finished bet comes back too.',up:['$10 Pass Line','$12 Place 8']},
+ {say:'That’s the job: record the bets, enter the roll, collect, then pay.<br><br>The Dealer view works out every amount for you. Start with <strong>Players</strong> to enter everyone’s initials. Gold initials show who has chips up.',up:['+$10','+$9 so far']}
+]
+let answered=false
+function dealStep(){
+ if(mode||busy||lesson!==DEALING)return
+ const now=dealing[step]
+ if(now.ask&&!answered)return
+ now.run?.()
+ step++;answered=false;draw()
+}
+function dealAnswer(i){
+ if(mode||lesson!==DEALING||answered)return
+ const now=dealing[step]
+ if(i!==now.right){document.getElementById('dealHint').textContent='Not quite. '+now.hint;return}
+ answered=true;draw()
+}
+function dealLesson(){
+ const now=dealing[step],d=g.history[0]
+ root.innerHTML=`<div class="row top"><h1>${titles[lesson-1]}</h1><button class=outline onclick="pathMenu()">Lessons · ${lesson}/${titles.length} ☰</button></div>
+ <div class="grid guide"><section><div class="felt study first">
+ <div class=status><span class=phase>${g.point?'Point · '+g.point:'Come-out roll'}</span><span>You’re the dealer</span></div>
+ <div class=middle><div class=dice>${(d||[1,2]).map(die).join('')}</div>
+ <div class=sum>${d?d[0]+' + '+d[1]+' = '+(d[0]+d[1]):'Opening roll'}</div>
+ <div class=goals>${g.players.map((p,i)=>`<div>${p.name}<b>${now.up[i]}</b></div>`).join('')}</div></div></div>
+ <div class="panel lessonbar" style="display:block">${now.ask&&!answered?`<div class=asks>${now.ask.map((v,i)=>`<button onclick="dealAnswer(${i})">${v}</button>`).join('')}</div><p id=dealHint role=alert class=muted style="margin-top:8px"></p>`:
+ step===dealing.length-1?`<div class=asks><button class=action onclick="switchTo(3)">Open the Dealer view</button><button onclick="startLevel(OPEN)">Free play →</button></div>`:
+ `<button class=action style="width:100%" onclick="dealStep()">${now.go||'Continue'}</button>`}</div></section>
+ <aside><div class=friend>${avatar}<div><h3>Mia</h3><span class=muted>Your table guide</span></div></div>
+ <div class=bubble aria-live=polite>${answered?now.why:now.say}</div>
+ <div class=steps><hr><small>Learning path</small>${titles.map((v,i)=>`<button class="step ${lesson===i+1?'current':''}" onclick="startLevel(${i+1})"><b>${i+1}</b>${v}</button>`).slice(lesson-3,lesson+2).join('')}</div></aside></div>`
+}
 let step=0
 function startLevel(n){
  if(busy)return
  modal.close()
- if(n===10)return switchTo(1)
- lesson=n;step=0;g=saves[0]=n===1?introGame():game(n===9?[player('You'),player('Mia')]:[player('You')])
- if([6,8].includes(n))g.point=8
+ if(n===OPEN)return switchTo(1)
+ lesson=n;step=0;answered=false;me=n===DEALING?-1:0
+ g=saves[0]=n===1?introGame():game(n===TURNS?[player('You'),player('Mia')]:n===DEALING?[player('AJ'),player('BK')]:[player('You')])
+ if([6,8,DONT_COME].includes(n))g.point=8
  draw()
 }
 function pathMenu(){pop('Choose a lesson',titles.map((v,i)=>`<button class="route ${lesson===i+1?'active':''}" onclick="startLevel(${i+1})">${i+1}　${v} →</button>`).join('')+'<p>Choosing a lesson resets its practice chips.</p>')}
@@ -337,6 +382,7 @@ function choosePayout(action){
  if(g.players[0].wins[0].done){step++;draw()}
 }
 function cue(){
+ if(lesson===DEALING)return ['deal',dealing[step].say]
  if(lesson===6&&step>=3){
   const p=g.players[0],risk=step===3?p.place6:507-p.cash
   if(step===3)return ['43',risk?'You have $'+p.cash+' in hand and $'+risk+' on 6. If 7 comes next, you lose the $'+risk+'. Roll to see what happens.':'All $507 is in hand. The next roll can’t cost you anything. Give it a roll.']
@@ -352,7 +398,7 @@ async function take(){
  const [a]=cue()
  if(a==='next')return startLevel(lesson+1)
  const roll=a==='roll'||/^\d/.test(a)
- if((lesson===1||lesson===9)&&a==='pass')play(g,1,'pass',5)
+ if((lesson===1||lesson===TURNS)&&a==='pass')play(g,1,'pass',5)
  play(g,roll?g.turn:0,roll?'roll':a,a==='odds'?10:a==='place6'?6:5,roll&&a!=='roll'?a.split('').map(Number):null)
 
  step++
@@ -390,25 +436,26 @@ function explain(){
 }
 function confused(){pop('Let’s slow down',explain()+(!mode?'<div class=bubble>'+cue()[1]+'</div>':'')+'<button class=action onclick="modal.close()">Got it</button>')}
 function guided(){
+ if(lesson===DEALING)return dealLesson()
  const [a,msg]=cue(),b=g.players[0],d=g.history[0],roll=a==='roll'||/^\d/.test(a),next=a==='next',first=lesson===1
- const label={pass:'Pass Line',field:'Field',odds:'Odds',dont:'Don’t Pass',come:'Come',place6:'Place 6'}
+ const label={pass:'Pass Line',field:'Field',odds:'Odds',dont:'Don’t Pass',come:'Come',dc:'Don’t Come',place6:'Place 6'}
  const cost=a==='odds'?10:a==='place6'?6:5
  const spot=(k,v)=>`<button class="spot ${a===k?'highlight':''}" ${a===k?'onclick="take()"':'disabled'}>${v}${b[k]?' · $'+b[k]:''}</button>`
- const target=lesson===6?6:b.come5?5:g.point
+ const target=lesson===6?6:b.come5?5:b.dc9?9:g.point
  const goals=(w,l,r)=>`<div class=goals><div>Win<b>${w}</b></div><div>Lose<b>${l}</b></div><div>${r}<b>${target?'Other totals':'4, 5, 6, 8, 9, 10'}</b></div></div>`
  const example=step<2?1:step<4?2:3
- const hint=lesson===6&&step>=2?'':first?(step===7?`<div class=seven><div class=now>Point cleared<b>You keep the dice</b></div><div>Next roll<b>7 or 11 wins</b></div></div>`:!g.point&&!next?`<div class="seven opening">${['Win','Lose','Set a point'].map((v,i)=>`<div class="${step===1&&i===0||step===3&&i===1?'now':''}">${v}<b>${['7 or 11','2, 3, 12','4, 5, 6, 8, 9, 10'][i]}</b></div>`).join('')}</div>`:next?`<div class=seven><div>Made the 8<b>Win · Keep dice</b></div><div class=now>7 before 6<b>Lose · Pass dice</b></div></div>`:goals(g.point,7,'Keep rolling')):next||!roll||lesson===7||lesson===8&&!b.dont&&!b.come5?'':target?goals(b.dont?7:target,b.dont?target:7,'Keep rolling'):b.dont?'':goals('7 or 11','2, 3, 12','Set a point')
- root.innerHTML=`<div class="row top"><h1>${titles[lesson-1]}</h1><button class=outline onclick="pathMenu()">Lessons · ${lesson}/10 ☰</button></div>
+ const hint=lesson===6&&step>=2?'':first?(step===7?`<div class=seven><div class=now>Point cleared<b>You keep the dice</b></div><div>Next roll<b>7 or 11 wins</b></div></div>`:!g.point&&!next?`<div class="seven opening">${['Win','Lose','Set a point'].map((v,i)=>`<div class="${step===1&&i===0||step===3&&i===1?'now':''}">${v}<b>${['7 or 11','2, 3, 12','4, 5, 6, 8, 9, 10'][i]}</b></div>`).join('')}</div>`:next?`<div class=seven><div>Made the 8<b>Win · Keep dice</b></div><div class=now>7 before 6<b>Lose · Pass dice</b></div></div>`:goals(g.point,7,'Keep rolling')):lesson===DONT_COME&&roll?(b.dc9?goals(7,9,'Keep rolling'):`<div class=goals><div>Win<b>2 or 3</b></div><div>Lose<b>7 or 11</b></div><div>Tie<b>12</b></div></div>`):next||!roll||lesson===7||lesson===8&&!b.dont&&!b.come5?'':target?goals(b.dont?7:target,b.dont?target:7,'Keep rolling'):b.dont?'':goals('7 or 11','2, 3, 12','Set a point')
+ root.innerHTML=`<div class="row top"><h1>${titles[lesson-1]}</h1><button class=outline onclick="pathMenu()">Lessons · ${lesson}/${titles.length} ☰</button></div>
  <div class="grid guide"><section><div class="felt study ${first?'first':''}">
- <div class=status><span class=phase>${lesson===4?'Random dice':'Scripted practice'}</span><span>${first?'Shooter · '+g.players[g.turn].name:lesson===9?g.players[g.turn].name+' shooting':'Practice balance · $'+b.cash}</span></div>
+ <div class=status><span class=phase>${lesson===4?'Random dice':'Scripted practice'}</span><span>${first?'Shooter · '+g.players[g.turn].name:lesson===TURNS?g.players[g.turn].name+' shooting':'Practice balance · $'+b.cash}</span></div>
  <div class=middle>
  ${first?`<div class=example aria-live=polite>${step>=8?"Next round":"Example "+example+" of 3"} · ${['Opening roll','You won $5','Opening roll','You lost $5','Opening roll','Point set · 8','Keep rolling','You won $5 · Point cleared','No point','Point set · 6','Seven out'][step]}</div>`:''}
  <button class=dice aria-label="Roll dice" ${roll?'onclick="take()"':'disabled'}>${(d||[1,2]).map(die).join('')}</button>
  <div class=sum>${first&&[2,4,8].includes(step)?'New opening roll':d?d[0]+' + '+d[1]+' = '+(d[0]+d[1]):first?'Opening roll':g.point?'Table point · '+g.point:'Opening roll'}</div>
- ${first?`<div class=goals>${g.players.map(p=>`<div>${p.name}${p.pass?' · $5 Pass Line':p.result?' · '+p.result:''}<b>$${p.cash} in hand</b></div>`).join('')}</div>`:`<div class=practice><div class=digits>${numbers.map(v=>`<button ${v===6&&a==='place6'?'class=highlight onclick="take()"':'disabled'} style="opacity:${v===g.point||v===target?1:.35}">${v}${b['come'+v]||b['place'+v]?' · $'+(b['come'+v]||b['place'+v]):''}</button>`).join('')}</div>
- ${lesson===7?spot('field','Field · 2  3  4  9  10  11  12'):lesson===8?spot('come','Come')+spot('dont','Don’t Pass'):lesson===6?'':spot('pass','Pass Line')+(lesson===5&&g.point?spot('odds','Odds'):'')}</div>`}
+ ${first?`<div class=goals>${g.players.map(p=>`<div>${p.name}${p.pass?' · $5 Pass Line':p.result?' · '+p.result:''}<b>$${p.cash} in hand</b></div>`).join('')}</div>`:`<div class=practice><div class=digits>${numbers.map(v=>`<button ${v===6&&a==='place6'?'class=highlight onclick="take()"':'disabled'} style="opacity:${v===g.point||v===target?1:.35}">${v}${b['come'+v]||b['place'+v]||b['dc'+v]?' · $'+(b['come'+v]||b['place'+v]||b['dc'+v]):''}</button>`).join('')}</div>
+ ${lesson===7?spot('field','Field · 2  3  4  9  10  11  12'):lesson===8?spot('come','Come')+spot('dont','Don’t Pass'):lesson===DONT_COME?spot('dc','Don’t Come'):lesson===6?'':spot('pass','Pass Line')+(lesson===5&&g.point?spot('odds','Odds'):'')}</div>`}
  ${hint}</div></div>
- ${a==='choose'?payoutCard(b,true):`<div class="row panel lessonbar">${roll||next?`<span class=muted>${next?'✓ Lesson complete':first?g.point?'Point · '+g.point:step===8?'Opening roll':'Example '+example+' of 3':g.point?'Table point · '+g.point:'Opening roll'}</span><button class=action onclick="take()">${next?lesson===9?'Free play →':'Next lesson →':g.turn?'Let Mia roll':'⚄　Roll dice'}</button>`:`<span class="chip selected" style="--c:#ce4154;display:grid;place-items:center">$${cost}</span><button class=action onclick="take()">Place $${cost} · ${label[a]}</button>`}</div>`}</section>
+ ${a==='choose'?payoutCard(b,true):`<div class="row panel lessonbar">${roll||next?`<span class=muted>${next?'✓ Lesson complete':first?g.point?'Point · '+g.point:step===8?'Opening roll':'Example '+example+' of 3':g.point?'Table point · '+g.point:'Opening roll'}</span><button class=action onclick="take()">${next?'Next lesson →':g.turn?'Let Mia roll':'⚄　Roll dice'}</button>`:`<span class="chip selected" style="--c:#ce4154;display:grid;place-items:center">$${cost}</span><button class=action onclick="take()">Place $${cost} · ${label[a]}</button>`}</div>`}</section>
  <aside><div class=friend>${avatar}<div><h3>Mia</h3><span class=muted>Your table guide</span></div></div>
  <div class=bubble aria-live=polite>${msg}</div><button class=outline onclick="confused()">Mia, I’m confused</button>
  <div class=steps><hr><small>Learning path</small>${titles.map((v,i)=>`<button class="step ${lesson===i+1?'current':''}" onclick="startLevel(${i+1})"><b>${i+1}</b>${v}</button>`).slice(Math.max(0,lesson-3),Math.max(5,lesson+2)).join('')}</div></aside></div>`
@@ -453,6 +500,23 @@ function guided(){
 .dtask .mark{margin-left:auto;color:var(--tone);font-size:19px}
 .dform{width:min(350px,75vw)}.dform label{display:block;margin-top:13px;color:#c4d5e6}.dform input{font-size:18px}.quick{display:flex;flex-wrap:wrap;gap:5px}.quick button{min-width:46px;padding:6px;font-size:14px}.dform .outline{width:100%;margin-top:8px}
 .seats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.dform .seats label{margin:0;font-size:12px;text-align:center}.dform .seats input{width:100%;margin-top:3px;padding:10px 2px;text-align:center;text-transform:uppercase;font-weight:bold;font-size:20px}.seats input[aria-invalid=true]{outline:2px solid #ffa197}#seatForm:not(.banks) .bankOnly{display:none}.dform .seats .bank{font-size:16px;font-weight:400;padding:7px 2px;margin-top:4px;color:#84efd0}.dform .bankToggle{display:flex;align-items:center;gap:10px;min-height:44px}.dform .bankToggle input{width:22px;height:22px;margin:0;flex:none;accent-color:#64ebc1}
+.net{font-weight:bold}.net.up{color:#72f4bc}.net.down{color:#ffa197}.balance .net{font-size:14px;margin-left:8px}
+.num .numStake{display:block;font:700 11px/1.35 Arial;color:#fff;letter-spacing:0}
+.round{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}.round>small{color:#cfe9dd;margin-right:4px}
+.round button{min-height:38px;min-width:46px;padding:5px 11px;border-radius:20px;font-size:14px;border:1px dashed #9ac4b2;color:#b9d6ca}
+.round button.in{background:#ffe39d;border:1px solid #ffe39d;color:#173a2e}.round button.shooter{box-shadow:0 0 0 2px #0b2f25,0 0 0 4px white}
+.rside{display:flex;flex-direction:column;gap:14px;min-width:0}.rolledHead{display:flex;align-items:center;gap:12px;white-space:nowrap}.taskCount{text-align:right}
+.rollLog{list-style:none;margin:10px 0 0;padding:0;max-height:264px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#526880 transparent}
+.rollLog li{display:flex;align-items:center;gap:11px;padding:7px 4px 7px 0;border-top:1px solid #2b3849;font-size:13px;color:#c0cee1}.rollLog b{min-width:36px;font-size:17px;line-height:30px;text-align:center;color:white;background:#253448;border-radius:8px}.rollLog small{margin-left:auto;letter-spacing:0}
+.logHead .outline{padding:9px 14px}
+.stats{width:min(350px,75vw)}.statTiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0 18px}.statTiles div{background:#0f1723;border-radius:10px;padding:10px 12px;font-size:12px;color:#c0cee1}.statTiles b{display:block;font-size:20px;color:white}
+.bars{display:grid;grid-template-columns:repeat(11,1fr);border-bottom:1px solid #526880;margin-top:8px}.bars button{position:relative;height:168px;padding:0;border-radius:6px;font-size:12px;color:#e2ebf6}.bars button[aria-pressed=true],.bars button:hover{background:#26354a;filter:none}
+.bars i{position:absolute;bottom:0;left:14%;right:14%;border-radius:4px 4px 0 0;background:#35b48c}.bars u{position:absolute;left:4%;right:4%;height:0;border-top:2px dashed #ffe39d}.bars span{position:absolute;left:0;right:0}
+.barNames{display:grid;grid-template-columns:repeat(11,1fr);text-align:center;font-size:13px;color:#c0cee1;padding-top:5px}
+.barKey{display:flex;gap:18px;font-size:12px;color:#c0cee1}.barKey i{display:inline-block;width:12px;height:12px;border-radius:3px;background:#35b48c;margin-right:6px;vertical-align:-1px}.barKey u{display:inline-block;width:18px;border-top:2px dashed #ffe39d;margin-right:6px;vertical-align:4px}
+.mini{display:inline-flex;gap:9px;align-items:center;vertical-align:middle}.mini .die{width:30px;padding:0}
+.randomRoll{display:flex;align-items:center;justify-content:center;gap:16px;width:100%;min-height:56px;margin-top:8px;background:#203837;border:1px solid #508179;border-radius:10px;color:#95f7d8;font-size:15px;overflow:hidden}
+.asks{display:grid;gap:8px}.asks button{background:#214641;border:1px solid #508179;color:#95f7d8;border-radius:10px;min-height:46px;padding:8px}
 .bankList{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin-top:12px}.bankList div{background:#0f1723;border-radius:10px;padding:9px 11px;font-size:13px;color:#c0cee1}.bankList b{font-size:15px;color:white}.bankList .net{float:right;font-weight:bold}.bankList .up{color:#72f4bc}.bankList .down{color:#ffa197}
 #seatError{color:#ffb8b0;min-height:20px}
 .dtools{display:flex;gap:7px}.dtools button{padding:10px}.dlog{margin:14px 0;color:#aebed0;line-height:1.7}
@@ -481,7 +545,7 @@ function guided(){
  .dealer .status{gap:5px;flex-wrap:wrap}
  .dealer .dside{max-height:calc(100dvh - 218px)}
 }
-@media(min-width:760px){.dealer .dside{position:sticky;top:12px}.dealer>section:first-child{position:sticky;top:12px}}
+@media(min-width:760px){.dealer>section:first-child{position:sticky;top:12px}}
 @media(max-width:759px){.dealer.settling .dside{order:0}.dealer .dside{max-height:46dvh;min-height:290px}.dealer.settling :is(.dlog,.bankCard){display:none}.dealer .dside p{margin:4px 0}.dside .action{min-height:42px;margin-top:7px}.dealer.settling .dspots button{min-height:38px}.dealer.settling .felt{padding-block:8px}}
 </style>
 <script>
@@ -517,7 +581,7 @@ function setupDealer(){
  pop('Table settings',`<div class=dform>
  <p>${choose?'Joining mid-round? Set the current point.':'Finish the roll and clear bets before changing the point.'}</p>
  ${choose?`<div class=quick>${[0,...numbers].map(n=>`<button onclick="remember();table.point=${n};modal.close();dealerSave()">${n||'Off'}</button>`).join('')}</div>`:''}
- <hr><p>Field pays double on 2 and 12. Place bets pause on opening rolls. Tap ⓘ for the $5 minimum, chip increments and odds limits. Each set of initials identifies one player.</p>
+ <hr><p>Field pays double on 2 and 12. Place bets pause on opening rolls. Tap ⓘ for the $5 minimum, chip increments and odds limits. Each set of initials identifies one player. Gold initials have chips up this round. The dice mark the shooter. Tap other initials to change the shooter.</p>
  <button class=outline onclick="remember();table=game([]);modal.close();dealerSave()">Start a new table</button></div>`)
 }
 function dealerPlayers(){
@@ -616,8 +680,8 @@ function dealerRules(){
  <h3>Pass Line odds</h3><p>Requires a matching Pass Line bet. Use whole dollars on 4/10, multiples of $2 on 5/9 and $5 on 6/8. This practice table uses 3×, 4× and 5× maximum odds respectively.</p>
  <h3>Field</h3><p>2 and 12 pay double. 3, 4, 9, 10 and 11 pay even money.</p>`)
 }
-function limits(k,p){
- const diff=Math.abs(table.point-7)
+function limits(k,p,point=table.point){
+ const diff=Math.abs(point-7)
  const unit=k==='odds'?[0,5,2,1][diff]:k.startsWith('place')?['place6','place8'].includes(k)?6:5:1
  return {unit,min:k==='odds'?unit:Math.ceil(5/unit)*unit,max:k==='odds'?(6-diff)*(p?.pass||0):Math.floor(100000/unit)*unit}
 }
@@ -701,10 +765,19 @@ function dealerEntry(k,name=''){
  if(edit)form.querySelector('#removeEntry').onclick=()=>{modal.close();takeDown(k,name)}
  if(!touchOnly()||(!edit&&!defaults.length))(edit?form.chips:form.who).focus()
 }
-function recordTotal(total){
+// Random dice for a dealer without real ones. The total settles the same way as a tapped one.
+async function randomRoll(){
+ if(busy||mode!==3||table.steps)return
+ const faces=[0,0].map(()=>1+Math.floor(Math.random()*6))
+ busy=true
+ try{await tumble(faces)}finally{busy=false}
+ recordTotal(faces[0]+faces[1],faces)
+}
+function recordTotal(total,faces=null){
  if(table.steps)return
  remember()
- const before=dealerBets(),old=table.point,steps=[]
+ table.faces=faces
+ const before=dealerBets(),old=table.point,steps=[],shooter=table.players[table.turn]?.name||''
  // Use the normal settlement rules, without generating or guessing individual dice.
  if(!table.players.length)table.players.push(player(''))
  play(table,table.turn,'roll',0,[total,0],(p,k,stake,gain,stay)=>{
@@ -721,10 +794,12 @@ function recordTotal(total){
   const move=k==='come'||k==='dc'
   steps.push({name,k,stake,action:move?'move':'hold',text:move?'Move '+money(stake)+' to '+total:'Leave '+money(stake)+' up',detail:move?(k==='dc'?'7 before '+total+' wins':'New Come target'):k.startsWith('place')&&!old?'Off on opening roll':'No payout'})
  }
+ rolls().unshift({t:total,w:shooter,r:old?(total===7?'out':total===old?'made':''):table.point?'point':[7,11].includes(total)?'win':'craps'})
+ table.log.length=Math.min(500,table.log.length)
  const order=['take','pay','move','hold']
  table.steps=steps.sort((a,b)=>order.indexOf(a.action)-order.indexOf(b.action))
  syncComeMoves()
- table.notice=old&&total===7?'Seven out · Point off. Pass the dice.':old===total?'Point made · Turn puck off. Same shooter.':!old&&table.point?'Move ON puck to '+total+'. Same shooter.':old?'Point stays '+old+'. Same shooter.':'Point off · Same shooter rolls again.'
+ table.notice=old&&total===7?'Seven out · Point off. '+(table.players.length>1?'Dice pass to '+table.players[table.turn].name+'.':'Pass the dice.'):old===total?'Point made · Turn puck off. Same shooter.':!old&&table.point?'Move ON puck to '+total+'. Same shooter.':old?'Point stays '+old+'. Same shooter.':'Point off · Same shooter rolls again.'
  dealerSave()
  window.scrollTo(0,0)
 }
@@ -839,6 +914,51 @@ function trackChecklist(){
  taskSizer.observe(list.firstElementChild)
  refresh()
 }
+// Newest first. A table saved before the log existed starts from its last few totals.
+function rolls(){return table.log??=table.history.map(d=>({t:d[0],w:'',r:null}))}
+const rollNotes={point:'Point set',made:'Point made',out:'Seven out',win:'Pass Line wins',craps:'Pass Line loses','':'Point stays'}
+function rollLog(){
+ const log=rolls()
+ return `<section class=dcard><div class="row logHead"><h2>Roll history</h2><button class=outline onclick="rollStats()" ${log.length?'':'disabled'}>Stats</button></div>
+ ${log.length?`<ol class=rollLog reversed tabindex=0 aria-label="Rolls, newest first">${log.map(x=>`<li><b>${x.t}</b>${rollNotes[x.r]||'Earlier roll'}${x.w?'<small>'+x.w+'</small>':''}</li>`).join('')}</ol>`:'<p>No rolls yet</p>'}</section>`
+}
+function rollCounts(log){
+ const n=log.length,count=Array.from({length:11},(_,i)=>log.filter(x=>x.t===i+2).length)
+ const tally=k=>log.filter(x=>x.r===k).length
+ // A turn runs until a seven-out, so the newest one may still be going.
+ let turn=0,longest=0,current=0
+ for(const x of [...log].reverse()){turn++;longest=Math.max(longest,turn);if(x.r==='out')turn=0}
+ current=turn
+ return {n,count,made:tally('made'),out:tally('out'),longest,current}
+}
+function rollStats(){
+ const {n,count,made,out,longest,current}=rollCounts(rolls())
+ const expected=i=>n*(6-Math.abs(i-5))/36
+ const top=Math.max(...count,expected(5))*1.16,pct=v=>(100*v/n).toFixed(1).replace('.0','')+'%'
+ const about=i=>(i+2)+' rolled '+count[i]+(count[i]===1?' time':' times')+' · '+pct(count[i])+' of rolls. Expected about '+pct(expected(i))+'.'
+ pop('Roll stats',`<div class=stats><div class=statTiles><div><b>${n}</b>${n===500?'Latest rolls':n===1?'Roll':'Rolls'}</div><div><b>${count[5]} · ${pct(count[5])}</b>Sevens</div><div><b>${made} of ${made+out}</b>Points made</div><div><b>${longest}</b>Longest turn · Now ${current}</div></div>
+ <div class=barKey><span><i></i>Times rolled</span><span><u></u>Expected</span></div>
+ <div class=bars>${count.map((v,i)=>`<button aria-pressed=false aria-label="${about(i)}"><i style="height:${100*v/top}%"></i><u style="bottom:${100*expected(i)/top}%"></u><span style="bottom:calc(${100*Math.max(v,expected(i))/top}% + 4px)">${v}</span></button>`).join('')}</div>
+ <div class=barNames aria-hidden=true>${count.map((v,i)=>`<span>${i+2}</span>`).join('')}</div>
+ <p id=barNote role=status style="min-height:46px;margin-top:10px">Tap a bar for details.</p><p>Past rolls don’t change the odds of the next one.</p></div>`)
+ const bars=[...modal.querySelectorAll('.bars button')]
+ bars.forEach((bar,i)=>{
+  const show=()=>{bars.forEach(x=>x.setAttribute('aria-pressed',x===bar));modal.querySelector('#barNote').textContent=about(i)}
+  bar.onclick=bar.onmouseenter=bar.onfocus=show
+ })
+}
+function setShooter(i){
+ if(table.turn===i)return
+ remember();table.turn=i;dealerSave()
+}
+// Gold: chips up this round. Outline: sitting out. White ring and dice: the shooter.
+function roundStrip(rows){
+ if(!table.players.length)return ''
+ const active=new Set([...rows,...table.steps||[]].map(r=>r.name)),count=table.players.filter(p=>active.has(p.name)).length
+ return `<div class=round><small>In this round · ${count} of ${table.players.length}</small>${table.players.map((p,i)=>{
+  const on=active.has(p.name),roller=i===table.turn
+  return `<button class="${on?'in':''} ${roller?'shooter':''}" aria-label="${p.name}, ${on?'in this round':'sitting out'}${roller?', shooter':'. Make shooter'}" onclick="setShooter(${i})">${roller?'⚄ ':''}${p.name}</button>`}).join('')}</div>`
+}
 function dealerLayout(){
  syncComeMoves()
 
@@ -862,30 +982,79 @@ function dealerLayout(){
  root.innerHTML=`<div class="row top dtop"><h1>Dealer</h1><div class=dtools><button class=outline onclick="undoDealer()" ${back.length?'':'disabled'}>↶ Undo</button><button class=outline onclick="dealerPlayers()" ${tasks?'disabled':''}>Players${table.players.length?' · '+table.players.length:''}</button><button class=outline onclick="setupDealer()">Table settings</button></div></div>
  <div class="dealer ${tasks?'settling':''}"><section>
  <div class=felt><div class=status><span class=phase>${point?'Point · '+point:'Come-out roll'}</span><span>Last roll · ${last||'—'}</span><span>${money(rows.reduce((a,r)=>a+r.stake,0))} on table</span></div>
+ ${roundStrip(rows)}
  <div class=dspots>${numbers.map(n=>spot('place'+n,n+(n===point?'<small>ON</small>':''),'number '+(n===point?'point':''))).join('')}
  ${spot('come','Come')}${spot('dc','Don’t Come')}${spot('field','Field<small>2 · 3 · 4 · 9 · 10 · 11 · 12</small>','wide')}${spot('pass','Pass Line','wide')}${spot('dont','Don’t Pass')}${spot('odds','Pass Line odds')}
  </div></div>
- ${tasks?'':`<div class=dcard style="margin-top:14px"><div class=row><h2>Enter roll</h2><small>Tap total</small></div><div class=rollkeys>${Array.from({length:11},(_,i)=>`<button onclick="recordTotal(${i+2})">${i+2}</button>`).join('')}</div></div>`}
+ ${tasks?'':`<div class=dcard style="margin-top:14px"><div class=row><h2>Enter roll</h2><small>Tap total</small></div><div class=rollkeys>${Array.from({length:11},(_,i)=>`<button onclick="recordTotal(${i+2})">${i+2}</button>`).join('')}</div><button class=randomRoll onclick="randomRoll()"><span class=mini aria-hidden=true>${(table.faces||[3,4]).map(die).join('')}</span>Roll random dice</button></div>`}
  ${bankCard()}
- <div class=dlog><small>Latest first</small>　${table.history.map(d=>d[0]).join('　')||'No rolls yet'}<br>${volatileTable?'Saving unavailable · Keep this page open.':'Saved on this device'} · Practice chips</div></section>
- <section class="dside dcard" aria-live=polite>
- ${tasks?`<div class=row><h2>Rolled ${last}</h2><b class=taskCount>${completed} of ${tasks.length} completed</b></div>${tasks.length?`<div class=taskMeter><div style="width:${100*completed/tasks.length}%"></div></div>`:''}<p class=mint>${table.notice}</p><p>${tasks.length?'Tap ⓘ for payout details.':'No bets to settle.'}</p>
+ <div class=dlog>${volatileTable?'Saving unavailable · Keep this page open.':'Saved on this device'} · Practice chips</div></section>
+ <div class=rside><section class="dside dcard" aria-live=polite>
+ ${tasks?`<div class=row><h2 class=rolledHead>Rolled ${last}${table.faces?` <span class=mini role=img aria-label="${table.faces.join(' and ')}">${table.faces.map(die).join('')}</span>`:''}</h2><b class=taskCount>${completed} of ${tasks.length} completed</b></div>${tasks.length?`<div class=taskMeter><div style="width:${100*completed/tasks.length}%"></div></div>`:''}<p class=mint>${table.notice}</p><p>${tasks.length?'Tap ⓘ for payout details.':'No bets to settle.'}</p>
  <div class=dealerTasks tabindex=0 aria-label="Dealer tasks"><div class=taskRows>${tasks.map((r,i)=>`<div class=instruction><button class="dtask ${r.action} ${r.done?'checked':''}" aria-pressed="${!!r.done}" onclick="checkDealerStep(${i})"><i>${r.name}</i><div>${dealerName(r.k)}<br><strong>${r.text}</strong><span>${r.detail}</span></div><span class=mark>${r.done?'✓':'○'}</span></button><button class=payInfo aria-expanded="false" aria-controls="payTip${i}" data-index="${i}" aria-label="Explain ${dealerName(r.k)} for ${r.name}" onclick="showPayInfo(this)"><span aria-hidden=true>i</span></button></div><div class=payTip hidden id="payTip${i}"></div>`).join('')}
  </div></div><button type=button hidden class=taskScroll></button><button class=action ${pending?'disabled':''} onclick="delete table.steps;dealerSave();window.scrollTo(0,0)">${pending?'Check off chip moves first':'Done · Open betting'}</button>`:
  `<div class=row><h2>On the table</h2><small>${rows.length} active</small></div><p>Tap a spot, enter initials and an amount, then tap the total rolled.</p>
  ${rows.length?'<p>Tap a bet to edit it. Tap Locked for the rule.</p>':`<p>${table.players.length?'':'Tap Players to enter everyone’s initials first. '}Already mid-round? Set the point in Table settings.</p>`}
  <div class=dealerTasks tabindex=0 aria-label="Active bets">${rows.map(r=>`<div class="instruction wagerRow"><button class=dtask onclick="dealerEntry('${r.k}','${r.name}')"><i>${r.name}</i><div>${dealerName(r.k)}<span>${money(r.stake)}${r.k.startsWith('place')&&!point?' · Paused':''}</span></div></button>
  <button class="outline removal ${lockedTarget(r.k)?'locked':''}" onclick="takeDown('${r.k}','${r.name}')">${lockedTarget(r.k)?'Locked ⓘ':'Take down'}</button></div>`).join('')}</div>`}
- </section></div>`
+ </section>${rollLog()}</div></div>`
  if(tasks)trackChecklist()
 }
 </script>
 <script>
 const avatar=`<svg viewBox="0 0 80 80"><path fill="#372133" d="M7 75Q9 5 42 6T74 75"/><path fill="#239e87" d="M9 83Q13 58 40 58T71 83"/><path fill="#bd704d" d="M32 51v12q9 12 17 0V51"/><path fill="#edaa76" d="M19 33Q20 16 42 13Q64 19 62 40Q59 59 41 60Q20 58 19 33"/><path fill="#372133" d="M13 36Q43 32 48 16Q52 29 65 34Q63 9 42 9T13 36"/><g fill="#332332"><ellipse cx="31" cy="39" rx="2.5" ry="3"/><ellipse cx="51" cy="39" rx="2.5" ry="3"/></g><path fill="white" d="M33 47q8 3 16 0q-8 13-16 0"/><g fill="#ffe183"><circle cx="19" cy="47" r="3"/><circle cx="63" cy="47" r="3"/></g></svg>`
-let saves=[introGame(),game(['You','Mia','Leo','Sam'].map(player))],mode=0,g=saves[0],me=0,chip=5,busy=false,code='',key='',lesson=1,epoch=0
-function switchTo(m){if(busy)return;if(m===2)return rooms();epoch++;if(!betPanel.hidden)toggleTray(false);mode=m;me=0;g=saves[m]||saves[0];try{history.replaceState(null,'',m===3?'#dealer':'#game')}catch{}draw()}
+let saves=[introGame(),game(['You','Mia','Leo','Sam'].map(player))],mode=0,g=saves[0],me=0,chip=5,freeBack=[],busy=false,code='',key='',lesson=1,epoch=0
+const freeKey='rollclub-free-1'
+function newFree(bank){
+ const table=game(['You','Mia','Leo','Sam'].map(player))
+ for(const p of table.players)p.cash=bank
+ table.bank=table.buyin=bank
+ return table
+}
+saves[1]=newFree(500)
+try{
+ const saved=JSON.parse(localStorage.getItem(freeKey))
+ if(saved?.players?.length&&saved.buyin){for(const p of saved.players)for(const k of bets)p[k]??=0;saves[1]=saved}
+}catch{}
+function freeSave(){try{localStorage.setItem(freeKey,JSON.stringify(saves[1]))}catch{}}
+function freeNet(){const p=g.players[0];return +(p.cash+bets.reduce((t,k)=>t+p[k],0)-g.bank).toFixed(2)}
+// Undo covers bets since the last roll. Dice can't be taken back.
+function freeChange(change){
+ const before=structuredClone(g)
+ change()
+ if(JSON.stringify(before)!==JSON.stringify(g))freeBack.push(before)
+ freeSave();draw()
+}
+function undoFree(){if(busy||!freeBack.length)return;g=saves[1]=freeBack.pop();freeSave();draw()}
+function freeAdd(k,n){
+ modal.close()
+ const p=g.players[0]
+ if(busy||mode!==1||n>p.cash||!canBet(k,g.point,p))return
+ freeChange(()=>{p.cash=+(p.cash-n).toFixed(2);p[k]+=n;for(const w of p.wins)if(w.key===k)w.done='changed'})
+}
+function freeBet(k,n){
+ const p=g.players[0]
+ if(!canBet(k,g.point,p))return
+ const {min,max,unit}=limits(k,p,g.point),base=p[k],wanted=base+n
+ if(wanted>=min&&wanted<=max&&wanted%unit===0){
+  if(n>p.cash)return pop('Choose a smaller chip','Your available balance is $'+p.cash)
+  return freeAdd(k,n)
+ }
+ const why=k==='odds'?'Odds on '+g.point+(unit>1?' go up in $'+unit+' steps':' take any whole-dollar amount')+', up to '+(6-Math.abs(g.point-7))+' times your Pass Line bet. Your maximum is $'+max+'.':
+  unit===6?'6 and 8 pay 7 to 6, so these bets go up in $6 steps.':unit===5?dealerName(k)+' goes up in $5 steps so the payout is exact.':'The minimum bet at this table is $5.'
+ if(base>=max)return pop('Maximum reached','<p>'+why+' You already have $'+base+' up.</p>')
+ const near=Math.max(min,Math.min(max,Math.round(wanted/unit)*unit))
+ const target=Math.min(near>base?near:base+unit,Math.floor((base+p.cash)/unit)*unit)
+ if(target<min||target<=base)return pop('Not enough chips','<p>'+why+' You have $'+p.cash+' in hand.</p>')
+ pop('Check this bet',`<p>${why}</p><button class=action onclick="freeAdd('${k}',${target-base})">${base?'Add $'+(target-base)+' for $'+target+' total':'Bet $'+target}</button>`)
+}
+function freeStart(){
+ if(busy)return
+ pop('New game',`<p>Choose your starting bankroll. This clears the table and your winnings.</p><div class=choices>${[100,200,300,500,1000].map(v=>`<button onclick="modal.close();freeBack=[];g=saves[1]=newFree(${v});freeSave();draw()">$${v}</button>`).join('')}</div>`)
+}
+function switchTo(m){if(busy)return;if(m===2)return rooms();epoch++;if(!betPanel.hidden)toggleTray(false);mode=m;me=!m&&lesson===DEALING?-1:0;g=saves[m]||saves[0];try{history.replaceState(null,'',m===3?'#dealer':'#game')}catch{}draw()}
 function pop(title,html){modal.innerHTML='<div class=row><h2>'+title+'</h2><button onclick="modal.close()">✕</button></div>'+html;modal.showModal()}
-function help(){if(mode===3)return dealerRules();pop('Table rules',`<p>Use play chips only. Select a chip and tap a bet to add it. Clear returns unlocked chips.</p><h3>What happens when I win?</h3><p>A 1:1 payout earns $1 for every $1 bet. With $5 at stake, you earn $5. A settled win returns $10 here. Pass Line, Don’t Pass, Come, Odds and Field wins clear automatically. To play again, place a fresh bet when eligible.</p><p>Place bets stay up after winning. Take one down between rolls to return the stake, leave it up to risk the same amount, or press to add winnings. Pressing increases what you can lose. Here the press button uses whole chips and favors $6 increments on 6 and 8 or $5 on other Place bets. Any remainder stays in hand.</p><h3>Don’t Come</h3><p>Start Don’t Come when the point is on. On its first roll, 2 or 3 wins, 7 or 11 loses and 12 pushes. Any other number becomes its target. Then 7 before that number wins 1:1, even during a new come-out roll. You can take it down between rolls.</p><h3>Pass Line</h3><p>On the opening roll, 7 or 11 wins. 2, 3 or 12 loses. Anything else sets the point. Your bet locks until the point repeats (win) or a 7 rolls (loss). Wins pay even money. A seven-out passes the dice.</p><h3>Field</h3><p>A one-roll bet. 2 and 12 pay double. 3, 4, 9, 10 and 11 pay even money. Other totals lose. </p><h3>Place &amp; Odds</h3><p>Tap a number to bet it rolls before 7. Place bets stay up after wins and pause on opening rolls. 4/10 pay 9 to 5, 5/9 pay 7 to 5 and 6/8 pay 7 to 6. Odds back a Pass Line point at 2 to 1, 3 to 2 or 6 to 5 respectively. Payouts round to cents.</p><h3>Come &amp; Don’t Pass</h3><p>Come starts during a point and works like a separate Pass Line bet with its own target. Don’t Pass wins on 2 or 3, pushes on 12 and loses on 7 or 11. After a point it wins if 7 comes first.</p>`)}
+function help(){if(mode===3)return dealerRules();pop('Table rules',`<p>Use play chips only. Select a chip and tap a bet to add it. Undo takes back your last bet. Clear returns all unlocked chips.</p><h3>Bet sizes</h3><p>The minimum is $5. Place bets go up in $6 steps on 6 and 8, and $5 steps on 4, 5, 9 and 10. Odds can be up to 3 times your Pass Line bet on 4 and 10, 4 times on 5 and 9 ($2 steps), and 5 times on 6 and 8 ($5 steps).</p><h3>What happens when I win?</h3><p>A 1:1 payout earns $1 for every $1 bet. With $5 at stake, you earn $5. A settled win returns $10 here. Pass Line, Don’t Pass, Come, Odds and Field wins clear automatically. To play again, place a fresh bet when eligible.</p><p>Place bets stay up after winning. Take one down between rolls to return the stake, leave it up to risk the same amount, or press to add winnings. Pressing increases what you can lose. Here the press button uses whole chips and favors $6 increments on 6 and 8 or $5 on other Place bets. Any remainder stays in hand.</p><h3>Don’t Come</h3><p>Start Don’t Come when the point is on. On its first roll, 2 or 3 wins, 7 or 11 loses and 12 pushes. Any other number becomes its target. Then 7 before that number wins 1:1, even during a new come-out roll. You can take it down between rolls.</p><h3>Pass Line</h3><p>On the opening roll, 7 or 11 wins. 2, 3 or 12 loses. Anything else sets the point. Your bet locks until the point repeats (win) or a 7 rolls (loss). Wins pay even money. A seven-out passes the dice.</p><h3>Field</h3><p>A one-roll bet. 2 and 12 pay double. 3, 4, 9, 10 and 11 pay even money. Other totals lose. </p><h3>Place &amp; Odds</h3><p>Tap a number to bet it rolls before 7. Place bets stay up after wins and pause on opening rolls. 4/10 pay 9 to 5, 5/9 pay 7 to 5 and 6/8 pay 7 to 6. Odds back a Pass Line point at 2 to 1, 3 to 2 or 6 to 5 respectively. Payouts round to cents.</p><h3>Come &amp; Don’t Pass</h3><p>Come starts during a point and works like a separate Pass Line bet with its own target. Don’t Pass wins on 2 or 3, pushes on 12 and loses on 7 or 11. After a point it wins if 7 comes first.</p>`)}
 function rooms(){if(busy)return;pop('Play together',`<p>Open this game on each phone. Use the main display to host up to 8 players.</p><button class=action onclick="connect('create')">Host on this screen</button><hr><input id=room placeholder="Room code" maxlength=5><input id=nick placeholder="Your name" maxlength=14><button class=action onclick="connect('join')">Join as player</button><p id=error></p>`)}
 async function api(data){return(await fetch('/api',{method:'POST',body:JSON.stringify(data)})).json()}
 async function connect(a){try{let c=room.value.trim().toUpperCase(),r=await api({a,code:c,key:a==='join'?sessionStorage[c]:null,name:nick.value});if(r.error)throw Error(r.error);epoch++;mode=2;code=r.code;key=r.key;me=r.i;if(me>=0)sessionStorage[code]=key;g=r.g;modal.close();draw()}catch(e){document.querySelector('#error').textContent=e instanceof TypeError?'Start the room server to play together.':e.message}}
@@ -895,15 +1064,15 @@ async function act(a){
  if(busy||me<0)return
  if(mode===2)return sync(a)
  let p=g.players[0]
- if(bets.includes(a)&&chip>p.cash)return pop('Choose a smaller chip','Your available balance is $'+p.cash)
+ if(bets.includes(a))return freeBet(a,chip)
  if(a==='roll'){
  
  for(let b of g.players.slice(1)){if(!g.point&&!b.pass&&b.cash>=5)play(g,g.players.indexOf(b),'pass',5);if(Math.random()<.45)play(g,g.players.indexOf(b),'field',5)}
- play(g,g.turn,a);busy=true;try{await tumble(g.history[0])}finally{busy=false;draw()}
- }else{play(g,0,a,chip);draw()}
+ play(g,g.turn,a);freeBack=[];freeSave();busy=true;try{await tumble(g.history[0])}finally{busy=false;draw()}
+ }else freeChange(()=>play(g,0,a,chip))
 }
 
-function summary(b){return bets.filter(k=>b[k]).map(k=>k.replace("pass","Pass Line").replace("dc","Don’t Come").replace('dont','Don’t Pass').replace(/(\d+)/,' $1')+' $'+b[k]).join(' · ')||'No bets'}
+function summary(b){return bets.filter(k=>b[k]).map(k=>dealerName(k)+' $'+b[k]).join(' · ')||'No bets'}
 function layout(){
  taskSizer?.disconnect()
  tabs.innerHTML=['Learn','Free play','Multiplayer','Dealer'].map((x,i)=>'<button class="'+(i===mode?'active':'')+'" onclick="switchTo('+i+')">'+x+'</button>').join('')
@@ -912,17 +1081,18 @@ function layout(){
  if(!mode)return guided()
  let p=g.players[me],d=g.history[0]||[5,3],s=d[0]+d[1],host=me<0,turn=g.players[g.turn]?.name||'Waiting',locked=mode===2&&g.turn!==me
  let stake=a=>{let n=host?g.players.reduce((t,b)=>t+b[a],0):p[a];return n?'<span class=stake>$'+n+'</span>':''}
- root.innerHTML=`<div class="row top"><h1>${['Guided practice','Free play','Room · '+code][mode]}</h1><div class=balance>${host?g.players.length+' / 8 players':'<small>Bankroll</small><span class=mint>$'+p.cash+'</span>'}</div></div>
+ const numStake=n=>[['place',''],['come','C '],['dc','DC ']].map(([k,tag])=>{const v=(host?g.players:[p]).reduce((t,b)=>t+b[k+n],0);return v?'<span class=numStake>'+tag+'$'+v+'</span>':''}).join('')
+ root.innerHTML=`<div class="row top"><h1>${['Guided practice','Free play','Room · '+code][mode]}</h1><div class=balance>${host?g.players.length+' / 8 players':'<small>Bankroll</small><span class=mint>$'+p.cash+'</span>'+(mode===1?netLabel({net:freeNet()}):'')}</div></div>
  <div class=grid><section><div class=felt><div class=status><span class=phase>${g.point?'Point is '+g.point:'Come-out roll'}</span><span>${g.rolls?'Last roll · '+s:'Shooter · '+turn}</span></div>
  <div class=dice onclick="act('roll')">${d.map(die).join('')}</div>
- <div class=board><div class=nums>${[4,5,6,8,9,10].map(n=>'<button class=num '+(host?'disabled':'onclick=act("place'+n+'")')+'>'+((g.point||4)===n?'<span class="puck '+(g.point?'on':'')+'">'+(g.point?'ON':'OFF')+'</span>':'')+n+'</button>').join('')}</div>
+ <div class=board><div class=nums>${[4,5,6,8,9,10].map(n=>'<button class=num '+(host?'disabled':'onclick=act("place'+n+'")')+'>'+((g.point||4)===n?'<span class="puck '+(g.point?'on':'')+'">'+(g.point?'ON':'OFF')+'</span>':'')+n+numStake(n)+'</button>').join('')}</div>
  <div class=comePair><button class=come onclick="act('come')" ${host||!g.point?'disabled':''}>COME${stake('come')}</button><button class=come onclick="act('dc')" ${host||!g.point?'disabled':''}>DON’T COME${stake('dc')}</button></div><button class="field ${!mode&&lesson===3&&!p.field?'highlight':''}" onclick="act('field')" ${host||!mode&&lesson<3?'disabled':''}><b>2</b>　3　4　9　10　11　<b>12</b><small>Field</small>${stake('field')}</button>
  <button class="pass ${!mode&&lesson<3&&!p.pass?'highlight':''}" onclick="act('pass')" ${host||g.point||!mode&&lesson===3?'disabled':''}>PASS LINE${stake('pass')}</button></div><div class=extras><button onclick="act('dont')" ${host||g.point?'disabled':''}>Don’t Pass${stake('dont')}</button><button onclick="act('odds')" ${host||!g.point||!p?.pass?'disabled':''}>Odds${stake('odds')}</button></div></div>
- ${host?'':`${payoutCard(p)}<div class="panel row"><div class=chips>${[1,5,10,25,100].map((v,i)=>'<button class="chip '+(chip===v?'selected':'')+'" style="--c:'+['#58697f','#d54754','#3571c9','#168664','#8460bf'][i]+'" onclick="chip='+v+';draw()">$'+v+'</button>').join('')}</div><div class=actions><button class=muted onclick="act('clear')">↶ Clear</button><button class=action onclick="act('roll')" ${locked||!mode&&!(lesson===3?p.field:p.pass)?'disabled':''}>${locked?turn+' rolls':'⚄　Roll dice'}</button></div></div>`}
+ ${host?'':`${payoutCard(p)}<div class="panel row"><div class=chips>${[1,5,6,10,25,100].map((v,i)=>'<button class="chip '+(chip===v?'selected':'')+'" style="--c:'+['#58697f','#d54754','#b8641f','#3571c9','#168664','#8460bf'][i]+'" onclick="chip='+v+';draw()">$'+v+'</button>').join('')}</div><div class=actions>${mode===1?`<button class=muted onclick="undoFree()" ${freeBack.length?'':'disabled'}>↶ Undo</button>`:''}<button class=muted onclick="act('clear')">Clear</button><button class=action onclick="act('roll')" ${locked||!mode&&!(lesson===3?p.field:p.pass)?'disabled':''}>${locked?turn+' rolls':'⚄　Roll dice'}</button></div></div>`}
  <div class=history><small>Roll history</small>${g.history.map(([x,y])=>'<b>'+(x+y)+'</b>').join('')||'<span class=muted>No rolls yet</span>'}</div></section>
- <aside style="${mode&&!host?'order:1':''}">${mode?`<small class=mint>${host?'Join on your phone':'At the table'}</small><h2>${host?'Code · '+code:turn+' shooting'}</h2>${host?'<p>Open this game and tap Join room. The first player rolls.</p>':''}${g.players.map((b,i)=>'<hr><div class=row><strong>'+(i===g.turn?'⚄ ':'')+b.name+'</strong><span class=mint>$'+b.cash+' '+b.result+'</span></div><p>'+summary(b)+'</p>').join('')}<button class=outline onclick="confused()">Mia, I’m confused</button><button class=outline onclick="help()">Betting rules</button>`:coach(p,s)}
- ${!host&&mode!==2&&p.cash<1&&!bets.some(k=>p[k])?'<button class=action onclick="pReset()">Refill chips</button>':''}</aside></div>`
+ <aside style="${mode&&!host?'order:1':''}">${mode?`<small class=mint>${host?'Join on your phone':'At the table'}</small><h2>${host?'Code · '+code:turn+' shooting'}</h2>${host?'<p>Open this game and tap Join room. The first player rolls.</p>':''}${g.players.map((b,i)=>'<hr><div class=row><strong>'+(i===g.turn?'⚄ ':'')+b.name+'</strong><span class=mint>$'+b.cash+' '+b.result+'</span></div><p>'+summary(b)+'</p>').join('')}<button class=outline onclick="confused()">Mia, I’m confused</button><button class=outline onclick="help()">Betting rules</button>${mode===1?'<button class=outline onclick="freeStart()">New game</button>':''}`:coach(p,s)}
+ ${!host&&mode!==2&&p.cash<5&&!bets.some(k=>p[k])?'<button class=action onclick="pReset()">Refill chips · $'+g.buyin+'</button>':''}</aside></div>`
 }
-function pReset(){g.players[0].cash=500;draw()}
+function pReset(){g.players[0].cash+=g.buyin;g.bank+=g.buyin;freeBack=[];freeSave();draw()}
 if(location.hash==='#dealer')switchTo(3);else draw()
 </script></html>
