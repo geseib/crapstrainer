@@ -546,7 +546,9 @@ function guided(){
  .dealer .dside{max-height:calc(100dvh - 218px)}
 }
 @media(min-width:760px){.dealer>section:first-child{position:sticky;top:12px}}
-@media(max-width:759px){.dealer.settling .dside{order:0}.dealer .dside{max-height:46dvh;min-height:290px}.dealer.settling :is(.dlog,.bankCard){display:none}.dealer .dside p{margin:4px 0}.dside .action{min-height:42px;margin-top:7px}.dealer.settling .dspots button{min-height:38px}.dealer.settling .felt{padding-block:8px}}
+@media(max-width:759px){.dealer{display:flex;gap:14px;align-items:flex-start;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}.dealer::-webkit-scrollbar{display:none}.rside{display:contents}.dealer>section,.rside>section,.rside>div{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}.dealer .dside{order:0!important;max-height:none}.dealer .bankCard{margin-top:0!important}.rollLog{max-height:none}main:has(.paneBar){padding-bottom:74px}
+.paneBar{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;background:#101621;border-top:1px solid #2b3544;padding:0 8px env(safe-area-inset-bottom)}.paneBar button{flex:1;min-height:58px;font-size:13px;color:#aeb8cb;border-top:3px solid transparent;border-radius:0}.paneBar button[aria-current=true]{color:#72efca;border-color:#72efca}.paneBar b{display:inline-block;min-width:20px;margin-left:5px;padding:2px 5px;border-radius:10px;background:#203837;font-size:12px}
+.dealer.settling .dlog{display:none}.dealer .dside p{margin:4px 0}.dside .action{min-height:42px;margin-top:7px}.dealer.settling .dspots button{min-height:38px}.dealer.settling .felt{padding-block:8px}}
 </style>
 <script>
 const dealerKey='rollclub-dealer-1'
@@ -563,7 +565,7 @@ function dealerSave(){
  draw()
 }
 function remember(){back.push(structuredClone(table));if(back.length>30)back.shift()}
-function undoDealer(){if(back.length){table=back.pop();dealerSave()}}
+function undoDealer(){if(back.length){const settling=table.steps;table=back.pop();if(settling&&!table.steps)dealerPane=0;dealerSave()}}
 function dealerName(k){return betNames[k]||k.replace('dc','Don’t Come on ').replace('place','Place ').replace('come','Come on ')}
 function money(n){return '$'+Number(n.toFixed(2))}
 function dealerBets(){
@@ -800,6 +802,7 @@ function recordTotal(total,faces=null){
  table.steps=steps.sort((a,b)=>order.indexOf(a.action)-order.indexOf(b.action))
  syncComeMoves()
  table.notice=old&&total===7?'Seven out · Point off. '+(table.players.length>1?'Dice pass to '+table.players[table.turn].name+'.':'Pass the dice.'):old===total?'Point made · Turn puck off. Same shooter.':!old&&table.point?'Move ON puck to '+total+'. Same shooter.':old?'Point stays '+old+'. Same shooter.':'Point off · Same shooter rolls again.'
+ dealerPane=1
  dealerSave()
  window.scrollTo(0,0)
 }
@@ -959,6 +962,28 @@ function roundStrip(rows){
   const on=active.has(p.name),roller=i===table.turn
   return `<button class="${on?'in':''} ${roller?'shooter':''}" aria-label="${p.name}, ${on?'in this round':'sitting out'}${roller?', shooter':'. Make shooter'}" onclick="setShooter(${i})">${roller?'⚄ ':''}${p.name}</button>`}).join('')}</div>`
 }
+// On phones each part of the Dealer view is its own screen. Swipe, or tap the bar.
+const phoneView=matchMedia('(max-width:759px)')
+let dealerPane=0,paneTimer
+phoneView.addEventListener('change',()=>{if(mode===3&&!busy)draw()})
+function showPane(i){
+ const deck=root.querySelector('.dealer')
+ deck.scrollTo({left:i*(deck.clientWidth+14),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+}
+function trackPanes(){
+ const deck=root.querySelector('.dealer'),tabs=[...root.querySelectorAll('.paneBar button')]
+ if(!tabs.length)return
+ dealerPane=Math.min(dealerPane,tabs.length-1)
+ const mark=()=>tabs.forEach((x,i)=>x.setAttribute('aria-current',i===dealerPane))
+ deck.scrollTo({left:dealerPane*(deck.clientWidth+14),behavior:'instant'});mark()
+ deck.addEventListener('scroll',()=>{
+  const i=Math.max(0,Math.min(tabs.length-1,Math.round(deck.scrollLeft/(deck.clientWidth+14))))
+  if(i===dealerPane)return
+  dealerPane=i;mark()
+  // Once the swipe settles, start the new screen from its top.
+  clearTimeout(paneTimer);paneTimer=setTimeout(()=>{if(deck.isConnected&&scrollY)window.scrollTo(0,0)},250)
+ },{passive:true})
+}
 function dealerLayout(){
  syncComeMoves()
 
@@ -987,17 +1012,19 @@ function dealerLayout(){
  ${spot('come','Come')}${spot('dc','Don’t Come')}${spot('field','Field<small>2 · 3 · 4 · 9 · 10 · 11 · 12</small>','wide')}${spot('pass','Pass Line','wide')}${spot('dont','Don’t Pass')}${spot('odds','Pass Line odds')}
  </div></div>
  ${tasks?'':`<div class=dcard style="margin-top:14px"><div class=row><h2>Enter roll</h2><small>Tap total</small></div><div class=rollkeys>${Array.from({length:11},(_,i)=>`<button onclick="recordTotal(${i+2})">${i+2}</button>`).join('')}</div><button class=randomRoll onclick="randomRoll()"><span class=mini aria-hidden=true>${(table.faces||[3,4]).map(die).join('')}</span>Roll random dice</button></div>`}
- ${bankCard()}
+ ${phoneView.matches?'':bankCard()}
  <div class=dlog>${volatileTable?'Saving unavailable · Keep this page open.':'Saved on this device'} · Practice chips</div></section>
  <div class=rside><section class="dside dcard" aria-live=polite>
  ${tasks?`<div class=row><h2 class=rolledHead>Rolled ${last}${table.faces?` <span class=mini role=img aria-label="${table.faces.join(' and ')}">${table.faces.map(die).join('')}</span>`:''}</h2><b class=taskCount>${completed} of ${tasks.length} completed</b></div>${tasks.length?`<div class=taskMeter><div style="width:${100*completed/tasks.length}%"></div></div>`:''}<p class=mint>${table.notice}</p><p>${tasks.length?'Tap ⓘ for payout details.':'No bets to settle.'}</p>
  <div class=dealerTasks tabindex=0 aria-label="Dealer tasks"><div class=taskRows>${tasks.map((r,i)=>`<div class=instruction><button class="dtask ${r.action} ${r.done?'checked':''}" aria-pressed="${!!r.done}" onclick="checkDealerStep(${i})"><i>${r.name}</i><div>${dealerName(r.k)}<br><strong>${r.text}</strong><span>${r.detail}</span></div><span class=mark>${r.done?'✓':'○'}</span></button><button class=payInfo aria-expanded="false" aria-controls="payTip${i}" data-index="${i}" aria-label="Explain ${dealerName(r.k)} for ${r.name}" onclick="showPayInfo(this)"><span aria-hidden=true>i</span></button></div><div class=payTip hidden id="payTip${i}"></div>`).join('')}
- </div></div><button type=button hidden class=taskScroll></button><button class=action ${pending?'disabled':''} onclick="delete table.steps;dealerSave();window.scrollTo(0,0)">${pending?'Check off chip moves first':'Done · Open betting'}</button>`:
+ </div></div><button type=button hidden class=taskScroll></button><button class=action ${pending?'disabled':''} onclick="delete table.steps;dealerPane=0;dealerSave();window.scrollTo(0,0)">${pending?'Check off chip moves first':'Done · Open betting'}</button>`:
  `<div class=row><h2>On the table</h2><small>${rows.length} active</small></div><p>Tap a spot, enter initials and an amount, then tap the total rolled.</p>
  ${rows.length?'<p>Tap a bet to edit it. Tap Locked for the rule.</p>':`<p>${table.players.length?'':'Tap Players to enter everyone’s initials first. '}Already mid-round? Set the point in Table settings.</p>`}
  <div class=dealerTasks tabindex=0 aria-label="Active bets">${rows.map(r=>`<div class="instruction wagerRow"><button class=dtask onclick="dealerEntry('${r.k}','${r.name}')"><i>${r.name}</i><div>${dealerName(r.k)}<span>${money(r.stake)}${r.k.startsWith('place')&&!point?' · Paused':''}</span></div></button>
  <button class="outline removal ${lockedTarget(r.k)?'locked':''}" onclick="takeDown('${r.k}','${r.name}')">${lockedTarget(r.k)?'Locked ⓘ':'Take down'}</button></div>`).join('')}</div>`}
- </section>${rollLog()}</div></div>`
+ </section>${rollLog()}${phoneView.matches?bankCard():''}</div></div>
+ ${phoneView.matches?`<div class=paneBar role=navigation aria-label="Dealer screens">${['Table',tasks?'Payouts':'Bets','History',...(table.players.some(p=>p.bank)?['Banks']:[])].map((v,i)=>`<button onclick="showPane(${i})">${v}${i===1&&(tasks||rows).length?'<b>'+(tasks?tasks.length-completed:rows.length)+'</b>':''}</button>`).join('')}</div>`:''}`
+ trackPanes()
  if(tasks)trackChecklist()
 }
 </script>
