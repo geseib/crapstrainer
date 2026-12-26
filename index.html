@@ -452,6 +452,7 @@ function guided(){
 .dtask strong{color:var(--tone)}.dtask span{display:block;font-size:13px;color:#c0cee1;font-weight:400}.dtask.checked{opacity:.55;text-decoration:line-through}
 .dtask .mark{margin-left:auto;color:var(--tone);font-size:19px}
 .dform{width:min(350px,75vw)}.dform label{display:block;margin-top:13px;color:#c4d5e6}.dform input{font-size:18px}.quick{display:flex;flex-wrap:wrap;gap:5px}.quick button{min-width:46px;padding:6px;font-size:14px}.dform .outline{width:100%;margin-top:8px}
+.seats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.dform .seats label{margin:0;font-size:12px;text-align:center}.dform .seats input{width:100%;margin-top:3px;padding:10px 2px;text-align:center;text-transform:uppercase;font-weight:bold;font-size:20px}.seats input[aria-invalid=true]{outline:2px solid #ffa197}#seatError{color:#ffb8b0;min-height:20px}
 .dtools{display:flex;gap:7px}.dtools button{padding:10px}.dlog{margin:14px 0;color:#aebed0;line-height:1.7}
 @media(max-width:1040px){.dealer{grid-template-columns:1fr}.rollkeys{grid-template-columns:repeat(6,1fr)}.dealer .felt{padding:15px 10px}.dspots button.number{font-size:20px;padding:2px}.dspots button{font-size:16px;min-height:54px}.dspots span{font-size:11px}.dspots{gap:3px}.dcard{padding:14px}.dtools button{font-size:12px;padding:8px}.dealer.settling .dside{order:-1}.dealer .status{font-size:11px}}
 @media(max-width:540px){nav button{font-size:12px;padding:10px 6px}nav{gap:0}.dtop{flex-wrap:wrap}}
@@ -510,6 +511,66 @@ function setupDealer(){
  <hr><p>Field pays double on 2 and 12. Place bets pause on opening rolls. Tap ⓘ for the $5 minimum, chip increments and odds limits. Each set of initials identifies one player.</p>
  <button class=outline onclick="remember();table=game([]);modal.close();dealerSave()">Start a new table</button></div>`)
 }
+function dealerPlayers(){
+ if(table.steps)return
+ const max=16
+ pop('Players',`<form class=dform id=seatForm autocomplete=off>
+ <p>Type two letters for each player. The next box is selected for you.</p>
+ <div class=seats></div><p id=seatError role=alert></p><button class=action>Save players</button></form>`)
+ const form=document.getElementById('seatForm'),seats=form.querySelector('.seats'),error=form.querySelector('#seatError')
+ const inputs=()=>[...seats.querySelectorAll('input')]
+ function add(p){
+  const label=document.createElement('label'),input=document.createElement('input')
+  label.append(seats.children.length+1,input)
+  Object.assign(input,{value:p?.name||'',maxLength:3,autocapitalize:'characters',autocomplete:'off',spellcheck:false,enterKeyHint:'next'})
+  input.setAttribute('autocorrect','off')
+  input.owner=p
+  seats.append(label)
+ }
+ function check(input){
+  const same=!!input.value&&inputs().some(x=>x!==input&&x.value===input.value)
+  for(const x of inputs())x.removeAttribute('aria-invalid')
+  if(same)input.setAttribute('aria-invalid',true)
+  error.textContent=same?input.value+' is already taken. Add a third letter or change it.':''
+  return !same
+ }
+ function next(input){
+  const all=inputs(),i=all.indexOf(input)
+  if(i===all.length-1&&all.length<max)add()
+  ;(inputs()[i+1]||form.querySelector('.action')).focus()
+ }
+ table.players.forEach(add)
+ do add();while(seats.children.length<8)
+ seats.addEventListener('focusin',e=>e.target.select?.())
+ seats.addEventListener('input',e=>{
+  const input=e.target
+  input.value=input.value.replace(/[^a-z]/gi,'').toUpperCase()
+  if(check(input)&&input.value.length>=2&&!e.inputType?.startsWith('delete'))next(input)
+ })
+ seats.addEventListener('keydown',e=>{
+  const input=e.target,all=inputs(),i=all.indexOf(input)
+  if(e.key==='Backspace'&&!input.value&&i){e.preventDefault();all[i-1].focus()}
+  if(e.key==='Enter'&&input.value){e.preventDefault();if(check(input))next(input)}
+ })
+ form.onsubmit=e=>{
+  e.preventDefault()
+  const all=inputs()
+  for(const input of all){
+   if(!check(input))return input.focus()
+   if(!input.value&&input.owner&&bets.some(k=>input.owner[k])){
+    input.value=input.owner.name
+    error.textContent=input.value+' still has bets up. Take them down before removing this player.'
+    return
+   }
+  }
+  remember()
+  const shooter=table.players[table.turn]
+  table.players=all.filter(x=>x.value).map(x=>{const p=x.owner||player(x.value);p.name=x.value;return p})
+  table.turn=Math.max(0,table.players.indexOf(shooter))
+  modal.close();dealerSave()
+ }
+ inputs().find(x=>!x.value).focus()
+}
 function dealerRules(){
  pop('Dealer rules',`<p>Practice table · $5 minimum for base bets. We use whole chips and exact payouts. Other tables may allow different amounts.</p>
  <h3>Don’t Come</h3><p>Start Don’t Come when the point is on. On its first roll, 2 or 3 wins, 7 or 11 loses and 12 pushes. Any other number becomes its target. Then 7 before that number wins 1:1, even during a new come-out roll. You can take it down between rolls.</p><h3>Place bets</h3><p>Use multiples of $6 on 6 and 8, and $5 on 4, 5, 9 and 10. Place bets sit out the come-out roll.</p>
@@ -548,6 +609,8 @@ function takeDown(k,name,confirm=false){
  modal.close()
  dealerSave()
 }
+// With a touch screen, keep the keyboard down so the initials and chip buttons stay in view.
+function touchOnly(){return matchMedia('(pointer:coarse)').matches}
 function dealerEntry(k,name=''){
  if(!name){
   if(table.point&&k==='pass')return alternative('come','The ON puck is on '+table.point+'. This table takes new Pass Line bets only on the opening roll. Come starts on the next roll and can get its own target.')
@@ -564,7 +627,7 @@ function dealerEntry(k,name=''){
  pop(dealerName(k),`<form class=dform id=betForm>
  <p>${k==='dc'?'2 or 3 wins. 7 or 11 loses. 12 pushes. Once moved, 7 before the number wins.':edit?'Correct the recorded amount or remove the entry.':'Enter a new bet. Repeat initials add to that player’s bet.'}</p>
  <label>Player initials<input name=who required maxlength=3 pattern="[a-zA-Z]{1,3}" autocapitalize=characters autocomplete=off placeholder="AJ" style="text-transform:uppercase" ${edit?'readonly':''} value="${name}"></label>
- ${edit?'':`<div class=quick>${defaults.map(p=>`<button type=button onclick="this.form.who.value='${p.name}';this.form.chips.focus()">${p.name}</button>`).join('')}</div>`}
+ ${edit?'':`<div class=quick>${defaults.map(p=>`<button type=button onclick="this.form.who.value='${p.name}';if(!touchOnly())this.form.chips.focus()">${p.name}</button>`).join('')}</div>`}
  <p>${k==='odds'?'Odds · $'+limits(k).unit+' increments, up to '+(6-Math.abs(table.point-7))+'× the Pass Line stake.':limits(k).unit>1?'Use multiples of $'+limits(k).unit+' for exact payouts.':'$5 minimum · Whole chips'}</p>
  <label>Amount in chips ($)<input name=chips type=number min=1 step=1 required inputmode=numeric placeholder="5" value="${edit?current[k]:''}"></label>
  <div class=quick>${[1,5,6,10,12,25,50].map(v=>`<button type=button onclick="this.form.chips.value=${v}">$${v}</button>`).join('')}</div>
@@ -596,7 +659,7 @@ function dealerEntry(k,name=''){
  }
  form.onsubmit=e=>{e.preventDefault();save(Number(form.chips.value))}
  if(edit)form.querySelector('#removeEntry').onclick=()=>{modal.close();takeDown(k,name)}
- ;(edit?form.chips:form.who).focus()
+ if(!touchOnly()||(!edit&&!defaults.length))(edit?form.chips:form.who).focus()
 }
 function recordTotal(total){
  if(table.steps)return
@@ -755,7 +818,7 @@ function dealerLayout(){
   ${marks.map(r=>`<span class="tag ${r.action}">${r.done?'✓ ':''}${r.name} · ${isComeMove(r)?(r.done?dealerName(r.k):'→ '+last):r.action==='take'?'Collect':r.action==='pay'?'Pay':r.action==='move'?'Move / return':'Hold'}</span>`).join('')}
   </button>`
  }
- root.innerHTML=`<div class="row top dtop"><h1>Dealer</h1><div class=dtools><button class=outline onclick="undoDealer()" ${back.length?'':'disabled'}>↶ Undo</button><button class=outline onclick="setupDealer()">Table settings</button></div></div>
+ root.innerHTML=`<div class="row top dtop"><h1>Dealer</h1><div class=dtools><button class=outline onclick="undoDealer()" ${back.length?'':'disabled'}>↶ Undo</button><button class=outline onclick="dealerPlayers()" ${tasks?'disabled':''}>Players${table.players.length?' · '+table.players.length:''}</button><button class=outline onclick="setupDealer()">Table settings</button></div></div>
  <div class="dealer ${tasks?'settling':''}"><section>
  <div class=felt><div class=status><span class=phase>${point?'Point · '+point:'Come-out roll'}</span><span>Last roll · ${last||'—'}</span><span>${money(rows.reduce((a,r)=>a+r.stake,0))} on table</span></div>
  <div class=dspots>${numbers.map(n=>spot('place'+n,n+(n===point?'<small>ON</small>':''),'number '+(n===point?'point':''))).join('')}
@@ -768,7 +831,7 @@ function dealerLayout(){
  <div class=dealerTasks tabindex=0 aria-label="Dealer tasks"><div class=taskRows>${tasks.map((r,i)=>`<div class=instruction><button class="dtask ${r.action} ${r.done?'checked':''}" aria-pressed="${!!r.done}" onclick="checkDealerStep(${i})"><i>${r.name}</i><div>${dealerName(r.k)}<br><strong>${r.text}</strong><span>${r.detail}</span></div><span class=mark>${r.done?'✓':'○'}</span></button><button class=payInfo aria-expanded="false" aria-controls="payTip${i}" data-index="${i}" aria-label="Explain ${dealerName(r.k)} for ${r.name}" onclick="showPayInfo(this)"><span aria-hidden=true>i</span></button></div><div class=payTip hidden id="payTip${i}"></div>`).join('')}
  </div></div><button type=button hidden class=taskScroll></button><button class=action ${pending?'disabled':''} onclick="delete table.steps;dealerSave();window.scrollTo(0,0)">${pending?'Check off chip moves first':'Done · Open betting'}</button>`:
  `<div class=row><h2>On the table</h2><small>${rows.length} active</small></div><p>Tap a spot, enter initials and an amount, then tap the total rolled.</p>
- ${rows.length?'<p>Tap a bet to edit it. Tap Locked for the rule.</p>':'<p>Already mid-round? Set the point in Table settings.</p>'}
+ ${rows.length?'<p>Tap a bet to edit it. Tap Locked for the rule.</p>':`<p>${table.players.length?'':'Tap Players to enter everyone’s initials first. '}Already mid-round? Set the point in Table settings.</p>`}
  <div class=dealerTasks tabindex=0 aria-label="Active bets">${rows.map(r=>`<div class="instruction wagerRow"><button class=dtask onclick="dealerEntry('${r.k}','${r.name}')"><i>${r.name}</i><div>${dealerName(r.k)}<span>${money(r.stake)}${r.k.startsWith('place')&&!point?' · Paused':''}</span></div></button>
  <button class="outline removal ${lockedTarget(r.k)?'locked':''}" onclick="takeDown('${r.k}','${r.name}')">${lockedTarget(r.k)?'Locked ⓘ':'Take down'}</button></div>`).join('')}</div>`}
  </section></div>`
